@@ -54,9 +54,8 @@ def update_task(id: str, updates: TodoUpdate):
     fields = []
     values = []
     
-    clean_title = updates.title.strip()
-    
     if updates.title is not None:
+        clean_title = updates.title.strip()
         fields.append('title = %s')
         values.append(clean_title)
     if updates.completed is not None:
@@ -75,7 +74,7 @@ def update_task(id: str, updates: TodoUpdate):
             return format_todo(updated_row)
             
     
-@app.delete('/api/tasks/{id}')
+@app.delete('/api/todos/{id}')
 def delete_Task(id: str):
     with get_connection() as conn:
         with conn.cursor() as cur:
