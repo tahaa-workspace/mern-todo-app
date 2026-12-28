@@ -1,4 +1,6 @@
+import os
 from datetime import datetime, timedelta, timezone
+from dotenv import load_dotenv
 from fastapi import FastAPI, HTTPException, Depends, Header
 from fastapi.middleware.cors import CORSMiddleware
 from bson import ObjectId
@@ -9,6 +11,8 @@ import jwt
 
 from models import Task, UserAuth
 
+load_dotenv()
+
 app = FastAPI()
 
 app.add_middleware(
@@ -18,12 +22,18 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-client = MongoClient("mongodb+srv://todoadmin:Todo12345@cluster0.r7rxoc3.mongodb.net/todo_db")
+MONGO_URI = os.getenv("MONGO_URI")
+if not MONGO_URI:
+    raise RuntimeError("MONGO_URI environment variable is not set")
+
+client = MongoClient(MONGO_URI)
 todos_collection = client['todo_db']['todos']
 users_collection = client['todo_db']['users']
 
-SECRET_KEY= 'supersecretkey12345'
-ALGORITHM= 'HS256'
+SECRET_KEY = os.getenv("SECRET_KEY")
+if not SECRET_KEY:
+    raise RuntimeError("SECRET_KEY environment variable is not set")
+ALGORITHM = 'HS256'
 password_hash = PasswordHash.recommended()
 
 def create_token(user_id: str)-> str:
@@ -40,7 +50,7 @@ def get_current_user(credentials:HTTPAuthorizationCredentials = Depends(security
     try:
         payload = jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM])
         return payload['user_id']
-    except PyJWTError:
+    except jwt.PyJWTError:
         raise HTTPException(status_code=401, detail="Not authorized, invalid token")
         
 

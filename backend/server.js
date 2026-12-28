@@ -32,7 +32,7 @@ app.post('/api/todos', async (req, res) => {
     try {
         const { title } = req.body;
         if (!title || title.trim() === '') {
-            res.status(400).json({ message: 'Task Title is required' });
+            return res.status(400).json({ message: 'Task Title is required' });
         }
         const newTodo = await Todo.create({ title: title.trim() });
 
@@ -65,26 +65,13 @@ app.put('/api/todos/:id', async (req, res) => {
     } catch (error) {
         res.status(400).json({ message: 'Invalid ID or update data', error: error.message });
     }
-    // Find, modify, and .save() -
-    //     try {
-    //     const todo = await Todo.findById(req.params.id);
-    //     if (!todo) return res.status(404).json({ message: 'Todo not found' });
-
-    //     if (req.body.title !== undefined) todo.title = req.body.title.trim();
-    //     if (req.body.completed !== undefined) todo.completed = req.body.completed;
-
-    //     const updatedTodo = await todo.save();
-    //     res.status(200).json(updatedTodo);
-    //   } catch (error) {
-    //     res.status(400).json({ message: 'Invalid ID or update data', error: error.message });
-    //   }
 });
 
 app.delete('/api/todos/:id', async (req, res) => {
     try {
         const deletedTodo = await Todo.findByIdAndDelete(req.params.id);
         if (!deletedTodo) {
-            res.status(404).json({ message: 'Todo not found' });
+            return res.status(404).json({ message: 'Todo not found' });
         }
         res.status(200).json({ message: 'Todo deleted successfully' });
     } catch (error) {
