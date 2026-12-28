@@ -4,6 +4,26 @@ from fastapi.middleware.cors import CORSMiddleware
 from database import get_connection
 from typing import Optional
 from models import TodoCreate, TodoUpdate, CategoryCreate
+import firebase_admin
+from firebase_admin import credentials, messaging
+
+cred = credentials.Certificate("firebase-service-account.json")
+if not firebase_admin._apps:
+    firebase_admin.initialize_app(cred)
+
+TEST_FCM_TOKEN = "dPlue3nzTMiAnC3MkzBidW:APA91bG67SQ-s1Rzika1AtXDtxWkWBgF9dOdEGM2RL2y5Zt6IGz_RTnl-nHZKCqgE08XEVWS4QJ6fXCqlnMiSzK7OepsQLaYh-DhDTRjN4SiKP4rGvRzwyo"
+def send_task_created_notification(title: str):
+    try:
+        message = messaging.Message(
+            notification=messaging.Notification(
+                title="Task Added",
+                body=title,
+            ),
+            token=TEST_FCM_TOKEN,
+        )
+        messaging.send(message)
+    except Exception as e:
+        print(f"FCM send failed: {e}")
 
 app = FastAPI(title="FastAPI + PostgreSQL To-Do Backend")
 
@@ -86,6 +106,7 @@ def create_task(todo: TodoCreate):
                     (clean_title, todo.completed, todo.category_id),
                 )
                 new_row = cur.fetchone()
+                send_task_created_notification(clean_title)
                 return format_todo(new_row)
     except psycopg.errors.ForeignKeyViolation:
         raise HTTPException(status_code=400, detail="Invalid category_id: category does not exist")
