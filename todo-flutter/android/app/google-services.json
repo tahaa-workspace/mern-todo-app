@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "364313717585",
+    "project_id": "taskmanager-pushnotification",
+    "storage_bucket": "taskmanager-pushnotification.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:364313717585:android:03b8198562862312d3c170",
+        "android_client_info": {
+          "package_name": "com.tahaa.todomanager.todo_flutter"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBS_Q-2M5ay4J33pbi3howP1HTMlRwA9dw"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
